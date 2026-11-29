@@ -42,6 +42,10 @@ export default function BoardingDetails() {
   // Is this boarding saved by the student?
   const [saved, setSaved] = useState(false);
 
+  // Inquiry form values
+  const [inquiryText, setInquiryText] = useState('');
+  const [inquiryMsg, setInquiryMsg] = useState('');
+
   const authHeader = { headers: { Authorization: `Bearer ${user?.token}` } };
 
   // Load the reviews
@@ -78,6 +82,23 @@ export default function BoardingDetails() {
     if (saved) await axios.delete(url, authHeader);
     else await axios.post(url, {}, authHeader);
     setSaved(!saved);
+  };
+
+  // Student sends an inquiry to the owner
+  const sendInquiry = async (e) => {
+    e.preventDefault();
+    setInquiryMsg('');
+    try {
+      await axios.post(
+        'http://localhost:5000/api/inquiries',
+        { boardingId: id, message: inquiryText },
+        authHeader
+      );
+      setInquiryText('');
+      setInquiryMsg('Inquiry sent to the owner.');
+    } catch (err) {
+      setInquiryMsg(err.response?.data?.message || 'Could not send inquiry');
+    }
   };
 
   // Student submits a review
@@ -258,6 +279,24 @@ export default function BoardingDetails() {
                 <Heart size={18} className={saved ? 'fill-red-500 text-red-500' : 'text-slate-400'} />
                 {saved ? 'Saved' : 'Save to favourites'}
               </button>
+            )}
+
+            {user?.role === 'student' && (
+              <form onSubmit={sendInquiry} className="mt-6 space-y-2">
+                <h3 className="font-semibold">Send an inquiry</h3>
+                <textarea
+                  value={inquiryText}
+                  onChange={(e) => setInquiryText(e.target.value)}
+                  placeholder="Hi, is this room still available?"
+                  rows={3}
+                  required
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
+                {inquiryMsg && <p className="text-sm text-brand-700">{inquiryMsg}</p>}
+                <button type="submit" className="w-full bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium rounded-xl py-2.5 transition">
+                  Send inquiry
+                </button>
+              </form>
             )}
           </div>
         </div>

@@ -22,6 +22,7 @@ const statusStyle = {
   pending: 'bg-yellow-100 text-yellow-700',
   approved: 'bg-green-100 text-green-700',
   rejected: 'bg-red-100 text-red-700',
+  accepted: 'bg-green-100 text-green-700',
 };
 
 export default function OwnerDashboard() {
@@ -32,6 +33,8 @@ export default function OwnerDashboard() {
   const [form, setForm] = useState(emptyForm);
   // The id of the boarding being edited (null means we are adding a new one)
   const [editingId, setEditingId] = useState(null);
+  // Inquiries sent by students
+  const [inquiries, setInquiries] = useState([]);
 
   // Send the login token with every request
   const authHeader = { headers: { Authorization: `Bearer ${user.token}` } };
@@ -42,8 +45,21 @@ export default function OwnerDashboard() {
     setBoardings(res.data);
   };
 
+  // Load the inquiries for this owner's boardings
+  const loadInquiries = async () => {
+    const res = await axios.get('http://localhost:5000/api/inquiries/owner', authHeader);
+    setInquiries(res.data);
+  };
+
+  // Accept or reject an inquiry
+  const answerInquiry = async (id, status) => {
+    await axios.patch(`http://localhost:5000/api/inquiries/${id}`, { status }, authHeader);
+    loadInquiries();
+  };
+
   useEffect(() => {
     loadBoardings();
+    loadInquiries();
   }, []);
 
   // Update one form field when the user types
@@ -171,7 +187,7 @@ export default function OwnerDashboard() {
           </div>
         </form>
 
-        {/* The owner's boardings */}
+        {/* The owner's boardings and inquiries */}
         <div className="lg:col-span-2 space-y-4">
           <h2 className="font-semibold text-lg">My boardings ({boardings.length})</h2>
           {boardings.length === 0 && (
@@ -236,6 +252,33 @@ export default function OwnerDashboard() {
                 >
                   <Trash2 size={16} /> Delete
                 </button>
+              </div>
+            </div>
+          ))}
+
+          {/* Student inquiries */}
+          <h2 className="font-semibold text-lg pt-4">Student inquiries ({inquiries.length})</h2>
+          {inquiries.length === 0 && <p className="text-slate-500 text-sm">No inquiries yet.</p>}
+          {inquiries.map((q) => (
+            <div key={q._id} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+              <p className="text-sm text-slate-500">
+                {q.student?.name} ({q.student?.phone}) asked about <strong>{q.boarding?.title}</strong>
+              </p>
+              <p className="mt-2 text-slate-700">{q.message}</p>
+              <div className="flex items-center gap-2 mt-3">
+                <span className={`text-xs px-3 py-1 rounded-full ${statusStyle[q.status] || 'bg-slate-100'}`}>
+                  {q.status}
+                </span>
+                {q.status === 'pending' && (
+                  <>
+                    <button onClick={() => answerInquiry(q._id, 'accepted')} className="text-sm bg-green-50 text-green-700 hover:bg-green-100 rounded-lg px-3 py-1.5 transition">
+                      Accept
+                    </button>
+                    <button onClick={() => answerInquiry(q._id, 'rejected')} className="text-sm bg-red-50 text-red-600 hover:bg-red-100 rounded-lg px-3 py-1.5 transition">
+                      Reject
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           ))}

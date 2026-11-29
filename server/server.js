@@ -15,6 +15,7 @@ app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/boardings', require('./routes/boardingRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/favourites', require('./routes/favouriteRoutes'));
+app.use('/api/inquiries', require('./routes/inquiryRoutes'));
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
