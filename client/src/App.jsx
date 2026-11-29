@@ -7,6 +7,7 @@ import Boardings from './pages/Boardings';
 import OwnerDashboard from './pages/OwnerDashboard';
 import AdminBoardings from './pages/AdminBoardings';
 import BoardingDetails from './pages/BoardingDetails';
+import Favourites from './pages/Favourites';
 
 export default function App() {
   return (
@@ -36,6 +37,15 @@ export default function App() {
           element={
             <ProtectedRoute roles={['admin']}>
               <AdminBoardings />
+            </ProtectedRoute>
+          }
+        />
+                {/* Student only */}
+        <Route
+          path="/favourites"
+          element={
+            <ProtectedRoute roles={['student']}>
+              <Favourites />
             </ProtectedRoute>
           }
         />

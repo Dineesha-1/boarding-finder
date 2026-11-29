@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Home, Building2, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { Home, Building2, LogOut, LayoutDashboard, ShieldCheck, Heart } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
@@ -34,6 +34,12 @@ export default function Navbar() {
           {user?.role === 'owner' && (
             <Link to="/owner" className={link}>
               <LayoutDashboard size={16} /> My boardings
+            </Link>
+          )}
+                    {/* Student only */}
+          {user?.role === 'student' && (
+            <Link to="/favourites" className={link}>
+              <Heart size={16} /> Favourites
             </Link>
           )}
 

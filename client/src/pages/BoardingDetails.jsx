@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import {
-  MapPin, BedDouble, Users, Phone, Mail, User, ArrowLeft, Navigation, Star, Trash2,
+  MapPin, BedDouble, Users, Phone, Mail, User, ArrowLeft, Navigation, Star, Trash2, Heart,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -39,14 +39,18 @@ export default function BoardingDetails() {
   const [comment, setComment] = useState('');
   const [reviewMsg, setReviewMsg] = useState('');
 
+  // Is this boarding saved by the student?
+  const [saved, setSaved] = useState(false);
+
   const authHeader = { headers: { Authorization: `Bearer ${user?.token}` } };
 
-  // Load the boarding and its reviews
+  // Load the reviews
   const loadReviews = async () => {
     const res = await axios.get(`${API}/${id}/reviews`);
     setReviews(res.data);
   };
 
+  // Load the boarding and its reviews
   useEffect(() => {
     const load = async () => {
       try {
@@ -59,6 +63,22 @@ export default function BoardingDetails() {
     };
     load();
   }, [id]);
+
+  // Check if this boarding is already saved (students only)
+  useEffect(() => {
+    if (user?.role !== 'student') return;
+    axios
+      .get('http://localhost:5000/api/favourites', authHeader)
+      .then((res) => setSaved(res.data.some((f) => f.boarding._id === id)));
+  }, [id]);
+
+  // Save or un-save this boarding
+  const toggleSave = async () => {
+    const url = `http://localhost:5000/api/favourites/${id}`;
+    if (saved) await axios.delete(url, authHeader);
+    else await axios.post(url, {}, authHeader);
+    setSaved(!saved);
+  };
 
   // Student submits a review
   const submitReview = async (e) => {
@@ -229,6 +249,16 @@ export default function BoardingDetails() {
             <a href={`tel:${boarding.owner?.phone}`} className="mt-6 block text-center bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl py-3 transition">
               Call owner
             </a>
+
+            {user?.role === 'student' && (
+              <button
+                onClick={toggleSave}
+                className="mt-3 w-full flex items-center justify-center gap-2 border border-slate-200 hover:border-red-300 rounded-xl py-3 text-sm transition"
+              >
+                <Heart size={18} className={saved ? 'fill-red-500 text-red-500' : 'text-slate-400'} />
+                {saved ? 'Saved' : 'Save to favourites'}
+              </button>
+            )}
           </div>
         </div>
       </div>
