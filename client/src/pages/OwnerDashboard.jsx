@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Link } from 'react-router-dom';
+import { Pencil, Trash2, ImagePlus, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const API = 'http://localhost:5000/api/boardings';
@@ -15,6 +15,13 @@ const emptyForm = {
   rooms: 1,
   distanceToUni: '',
   facilities: '',
+};
+
+// Colors for the status badges
+const statusStyle = {
+  pending: 'bg-yellow-100 text-yellow-700',
+  approved: 'bg-green-100 text-green-700',
+  rejected: 'bg-red-100 text-red-700',
 };
 
 export default function OwnerDashboard() {
@@ -119,77 +126,121 @@ export default function OwnerDashboard() {
     }
   };
 
-  const input = { display: 'block', width: '100%', marginBottom: 10, padding: 8 };
+  const field =
+    'w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500';
 
   return (
-    <div style={{ maxWidth: 800, margin: '30px auto', padding: 20 }}>
-      <h2>Owner Dashboard</h2>
-      <p>
-        <Link to="/home">Back to home</Link>
-      </p>
+    <div className="max-w-6xl mx-auto px-4 py-8">
+      <h1 className="text-2xl font-bold text-slate-800 mb-6">Owner Dashboard</h1>
 
-      {/* Add / edit form */}
-      <h3>{editingId ? 'Edit boarding' : 'Add a new boarding'}</h3>
-      {message && <p>{message}</p>}
-      <form onSubmit={handleSubmit}>
-        <input name="title" placeholder="Title" value={form.title} onChange={handleChange} required style={input} />
-        <textarea name="description" placeholder="Description" value={form.description} onChange={handleChange} style={input} />
-        <input name="price" type="number" placeholder="Price per month" value={form.price} onChange={handleChange} required style={input} />
-        <input name="address" placeholder="Address" value={form.address} onChange={handleChange} required style={input} />
-        <select name="gender" value={form.gender} onChange={handleChange} style={input}>
-          <option value="any">Any gender</option>
-          <option value="boys">Boys</option>
-          <option value="girls">Girls</option>
-        </select>
-        <input name="rooms" type="number" min="1" placeholder="Rooms" value={form.rooms} onChange={handleChange} style={input} />
-        <input name="distanceToUni" type="number" step="0.1" placeholder="Distance to university (km)" value={form.distanceToUni} onChange={handleChange} style={input} />
-        <input name="facilities" placeholder="Facilities, separated by commas (WiFi, Meals)" value={form.facilities} onChange={handleChange} style={input} />
-        <button type="submit" style={{ padding: '8px 16px', marginRight: 8 }}>
-          {editingId ? 'Update boarding' : 'Add boarding'}
-        </button>
-        {editingId && (
-          <button type="button" onClick={cancelEdit} style={{ padding: '8px 16px' }}>
-            Cancel
-          </button>
-        )}
-      </form>
+      {message && (
+        <div className="bg-brand-50 text-brand-700 text-sm rounded-xl px-4 py-3 mb-6">{message}</div>
+      )}
 
-      {/* The owner's boardings */}
-      <h3 style={{ marginTop: 30 }}>My boardings</h3>
-      {boardings.length === 0 && <p>You have not added any boardings yet.</p>}
-      {boardings.map((b) => (
-        <div key={b._id} style={{ border: '1px solid #666', borderRadius: 8, padding: 12, marginBottom: 10 }}>
-          <strong>{b.title}</strong> | Rs. {b.price} | {b.address}
-          <p style={{ margin: '6px 0' }}>Status: {b.status}</p>
-          {b.status === 'rejected' && <p>Reason: {b.rejectionReason}</p>}
-
-          {/* Show the uploaded photos */}
-          <div style={{ marginBottom: 8 }}>
-            {b.images?.map((img) => (
-              <img
-                key={img}
-                src={`http://localhost:5000${img}`}
-                alt="boarding"
-                style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 6, borderRadius: 4 }}
-              />
-            ))}
+      <div className="grid lg:grid-cols-3 gap-8">
+        {/* Add / edit form */}
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-3 h-fit lg:sticky lg:top-24"
+        >
+          <h2 className="font-semibold text-lg flex items-center gap-2">
+            <Plus size={18} className="text-brand-600" />
+            {editingId ? 'Edit boarding' : 'Add a new boarding'}
+          </h2>
+          <input name="title" placeholder="Title" value={form.title} onChange={handleChange} required className={field} />
+          <textarea name="description" placeholder="Description" rows={3} value={form.description} onChange={handleChange} className={field} />
+          <input name="price" type="number" placeholder="Price per month" value={form.price} onChange={handleChange} required className={field} />
+          <input name="address" placeholder="Address" value={form.address} onChange={handleChange} required className={field} />
+          <select name="gender" value={form.gender} onChange={handleChange} className={field}>
+            <option value="any">Any gender</option>
+            <option value="boys">Boys</option>
+            <option value="girls">Girls</option>
+          </select>
+          <input name="rooms" type="number" min="1" placeholder="Rooms" value={form.rooms} onChange={handleChange} className={field} />
+          <input name="distanceToUni" type="number" step="0.1" placeholder="Distance to university (km)" value={form.distanceToUni} onChange={handleChange} className={field} />
+          <input name="facilities" placeholder="Facilities (WiFi, Meals, Fan)" value={form.facilities} onChange={handleChange} className={field} />
+          <div className="flex gap-2 pt-1">
+            <button type="submit" className="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl py-2.5 transition">
+              {editingId ? 'Update boarding' : 'Add boarding'}
+            </button>
+            {editingId && (
+              <button type="button" onClick={cancelEdit} className="px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm transition">
+                Cancel
+              </button>
+            )}
           </div>
+        </form>
 
-          {/* Choose photos to upload (max 5 at a time) */}
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={(e) => handleUpload(b._id, e.target.files)}
-            style={{ display: 'block', marginBottom: 8 }}
-          />
+        {/* The owner's boardings */}
+        <div className="lg:col-span-2 space-y-4">
+          <h2 className="font-semibold text-lg">My boardings ({boardings.length})</h2>
+          {boardings.length === 0 && (
+            <p className="text-slate-500 bg-white rounded-2xl border border-slate-100 p-8 text-center">
+              You have not added any boardings yet.
+            </p>
+          )}
 
-          <button onClick={() => startEdit(b)} style={{ marginRight: 8 }}>
-            Edit
-          </button>
-          <button onClick={() => handleDelete(b._id)}>Delete</button>
+          {boardings.map((b) => (
+            <div key={b._id} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold text-slate-800">{b.title}</h3>
+                  <p className="text-sm text-slate-500">
+                    {b.address} | Rs. {b.price}
+                  </p>
+                </div>
+                <span className={`text-xs font-medium px-3 py-1 rounded-full ${statusStyle[b.status]}`}>
+                  {b.status}
+                </span>
+              </div>
+
+              {b.status === 'rejected' && (
+                <p className="text-sm text-red-600 mt-2">Reason: {b.rejectionReason}</p>
+              )}
+
+              {/* Uploaded photos */}
+              {b.images?.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {b.images.map((img) => (
+                    <img
+                      key={img}
+                      src={`http://localhost:5000${img}`}
+                      alt="boarding"
+                      className="w-20 h-20 object-cover rounded-lg"
+                    />
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2 mt-4">
+                {/* Hidden file input, opened by the label button */}
+                <label className="flex items-center gap-1 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg px-3 py-1.5 cursor-pointer transition">
+                  <ImagePlus size={16} /> Add photos
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => handleUpload(b._id, e.target.files)}
+                  />
+                </label>
+                <button
+                  onClick={() => startEdit(b)}
+                  className="flex items-center gap-1 text-sm bg-brand-50 text-brand-700 hover:bg-brand-100 rounded-lg px-3 py-1.5 transition"
+                >
+                  <Pencil size={16} /> Edit
+                </button>
+                <button
+                  onClick={() => handleDelete(b._id)}
+                  className="flex items-center gap-1 text-sm bg-red-50 text-red-600 hover:bg-red-100 rounded-lg px-3 py-1.5 transition"
+                >
+                  <Trash2 size={16} /> Delete
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
     </div>
   );
 }
