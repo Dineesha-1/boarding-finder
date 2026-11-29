@@ -16,6 +16,9 @@ const boardingSchema = new mongoose.Schema(
     isAvailable: { type: Boolean, default: true },
     // Distance to the university in km
     distanceToUni: Number,
+        // Map location of the boarding
+    lat: Number,
+    lng: Number,
     // Photo links (added later in the image upload step)
     images: [String],
     // New listings wait for the admin to approve them

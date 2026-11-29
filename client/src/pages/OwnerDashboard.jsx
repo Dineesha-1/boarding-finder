@@ -15,6 +15,8 @@ const emptyForm = {
   rooms: 1,
   distanceToUni: '',
   facilities: '',
+  lat: '',
+  lng: '',
 };
 
 // Colors for the status badges
@@ -80,6 +82,8 @@ export default function OwnerDashboard() {
       rooms: b.rooms,
       distanceToUni: b.distanceToUni || '',
       facilities: (b.facilities || []).join(', '),
+      lat: b.lat || '',
+      lng: b.lng || '',
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -99,6 +103,8 @@ export default function OwnerDashboard() {
       price: Number(form.price),
       rooms: Number(form.rooms),
       distanceToUni: form.distanceToUni ? Number(form.distanceToUni) : undefined,
+      lat: form.lat ? Number(form.lat) : undefined,
+      lng: form.lng ? Number(form.lng) : undefined,
       // "WiFi, Meals" becomes ['WiFi', 'Meals']
       facilities: form.facilities
         .split(',')
@@ -175,6 +181,11 @@ export default function OwnerDashboard() {
           <input name="rooms" type="number" min="1" placeholder="Rooms" value={form.rooms} onChange={handleChange} className={field} />
           <input name="distanceToUni" type="number" step="0.1" placeholder="Distance to university (km)" value={form.distanceToUni} onChange={handleChange} className={field} />
           <input name="facilities" placeholder="Facilities (WiFi, Meals, Fan)" value={form.facilities} onChange={handleChange} className={field} />
+          <div className="grid grid-cols-2 gap-2">
+            <input name="lat" type="number" step="any" placeholder="Latitude (e.g. 6.9147)" value={form.lat} onChange={handleChange} className={field} />
+            <input name="lng" type="number" step="any" placeholder="Longitude (e.g. 79.9729)" value={form.lng} onChange={handleChange} className={field} />
+          </div>
+          <p className="text-xs text-slate-400">Tip: open Google Maps, right-click the place, and click the numbers to copy them.</p>
           <div className="flex gap-2 pt-1">
             <button type="submit" className="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl py-2.5 transition">
               {editingId ? 'Update boarding' : 'Add boarding'}

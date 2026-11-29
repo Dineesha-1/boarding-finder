@@ -5,6 +5,7 @@ import {
   MapPin, BedDouble, Users, Phone, Mail, User, ArrowLeft, Navigation, Star, Trash2, Heart,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import BoardingMap from '../components/BoardingMap';
 
 const API = 'http://localhost:5000/api/boardings';
 
@@ -202,6 +203,14 @@ export default function BoardingDetails() {
                   <span key={f} className="bg-brand-50 text-brand-700 text-sm px-3 py-1 rounded-full">{f}</span>
                 ))}
               </div>
+            </>
+          )}
+
+          {/* Map location */}
+          {boarding.lat && boarding.lng && (
+            <>
+              <h2 className="text-lg font-semibold mt-8 mb-2">Location</h2>
+              <BoardingMap lat={boarding.lat} lng={boarding.lng} title={boarding.title} />
             </>
           )}
 
