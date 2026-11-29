@@ -10,6 +10,7 @@ const {
 } = require('../controllers/boardingController');
 const { protect, authorize } = require('../middleware/authMiddleware');
 const upload = require('../middleware/upload');
+const { getReviews, addReview, deleteReview } = require('../controllers/reviewController');
 const Boarding = require('../models/Boarding');
 
 // Public: anyone can browse approved boardings
@@ -51,4 +52,8 @@ router.post(
     }
   }
 );
+// Reviews
+router.get('/:id/reviews', getReviews);
+router.post('/:id/reviews', protect, authorize('student'), addReview);
+router.delete('/:id/reviews/:reviewId', protect, authorize('student', 'admin'), deleteReview);
 module.exports = router;
