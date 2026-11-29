@@ -1,7 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import Home from './pages/Home';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 import Boardings from './pages/Boardings';
@@ -20,15 +19,6 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/boardings" element={<Boardings />} />
         <Route path="/boardings/:id" element={<BoardingDetails />} />
-
-        <Route
-          path="/home"
-          element={
-            <ProtectedRoute>
-              <Home />
-            </ProtectedRoute>
-          }
-        />
 
         {/* Owner only */}
         <Route
@@ -51,8 +41,12 @@ export default function App() {
         />
       </Route>
 
-      {/* Any other address goes to the login page */}
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      {/* The old home page and the root address go to the boardings page */}
+      <Route path="/" element={<Navigate to="/boardings" replace />} />
+      <Route path="/home" element={<Navigate to="/boardings" replace />} />
+
+      {/* Any other address goes to the boardings page */}
+      <Route path="*" element={<Navigate to="/boardings" replace />} />
     </Routes>
   );
 }

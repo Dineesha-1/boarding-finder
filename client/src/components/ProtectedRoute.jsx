@@ -13,7 +13,7 @@ export default function ProtectedRoute({ children, roles }) {
 
   // Logged in but the role is not allowed: send the user to the home page
   if (roles && !roles.includes(user.role)) {
-    return <Navigate to="/home" replace />;
+    return <Navigate to="/boardings" replace />;
   }
 
   // Everything is fine: show the page
