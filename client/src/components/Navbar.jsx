@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Home, Building2, LogOut, LayoutDashboard, ShieldCheck, Heart } from 'lucide-react';
+import { Home, Building2, LogOut, LayoutDashboard, ShieldCheck, Heart, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
@@ -44,10 +44,15 @@ export default function Navbar() {
           )}
 
           {/* Admin only */}
-          {user?.role === 'admin' && (
-            <Link to="/admin" className={link}>
-              <ShieldCheck size={16} /> Admin
-            </Link>
+                    {user?.role === 'admin' && (
+            <>
+              <Link to="/admin" className={link}>
+                <ShieldCheck size={16} /> Boardings
+              </Link>
+              <Link to="/admin/users" className={link}>
+                <Users size={16} /> Users
+              </Link>
+            </>
           )}
 
           {/* Logged in: name and logout. Logged out: login and register */}

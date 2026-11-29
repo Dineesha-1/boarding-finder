@@ -6,6 +6,7 @@ import Layout from './components/Layout';
 import Boardings from './pages/Boardings';
 import OwnerDashboard from './pages/OwnerDashboard';
 import AdminBoardings from './pages/AdminBoardings';
+import AdminUsers from './pages/AdminUsers';
 import BoardingDetails from './pages/BoardingDetails';
 import Favourites from './pages/Favourites';
 
@@ -37,6 +38,14 @@ export default function App() {
           element={
             <ProtectedRoute roles={['admin']}>
               <AdminBoardings />
+            </ProtectedRoute>
+          }
+        />
+                <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute roles={['admin']}>
+              <AdminUsers />
             </ProtectedRoute>
           }
         />
