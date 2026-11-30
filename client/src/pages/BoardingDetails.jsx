@@ -289,6 +289,15 @@ export default function BoardingDetails() {
                 {saved ? 'Saved' : 'Save to favourites'}
               </button>
             )}
+                        {user?.role === 'student' && (
+              <Link
+                to={`/chat?boarding=${boarding._id}&title=${encodeURIComponent(boarding.title)}`}
+                className="mt-3 flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl py-3 transition"
+              >
+                Chat with owner
+              </Link>
+            )}
+
 
             {user?.role === 'student' && (
               <form onSubmit={sendInquiry} className="mt-6 space-y-2">

@@ -9,6 +9,7 @@ import AdminBoardings from './pages/AdminBoardings';
 import AdminUsers from './pages/AdminUsers';
 import BoardingDetails from './pages/BoardingDetails';
 import Favourites from './pages/Favourites';
+import Chat from './pages/Chat';
 
 export default function App() {
   return (
@@ -41,7 +42,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-                <Route
+        <Route
           path="/admin/users"
           element={
             <ProtectedRoute roles={['admin']}>
@@ -49,12 +50,23 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-                {/* Student only */}
+
+        {/* Student only */}
         <Route
           path="/favourites"
           element={
             <ProtectedRoute roles={['student']}>
               <Favourites />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Chat: students and owners */}
+        <Route
+          path="/chat"
+          element={
+            <ProtectedRoute roles={['student', 'owner']}>
+              <Chat />
             </ProtectedRoute>
           }
         />
