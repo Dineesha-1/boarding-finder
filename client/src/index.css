@@ -19,18 +19,3 @@ body {
     #f5f7ff;
   background-attachment: fixed;
 }
-
-/* Make every white card slightly see-through (glass effect) */
-.bg-white {
-  background-color: rgba(255, 255, 255, 0.78) !important;
-  backdrop-filter: blur(10px);
-}
-
-/* Keep the navbar and inputs solid so text stays readable */
-nav.bg-white\/90 {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-}
-input.bg-white,
-select.bg-white {
-  background-color: #ffffff !important;
-}

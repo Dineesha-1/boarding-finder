@@ -20,12 +20,11 @@ export default function Navbar() {
 
   // Links depend on the role of the logged-in user
   const links = [{ to: '/boardings', label: 'Browse', icon: Search }];
-    if (user?.role === 'student' || user?.role === 'owner') {
-    links.push({ to: '/chat', label: 'Messages', icon: MessageCircle });
-  }
-
   if (user?.role === 'student') links.push({ to: '/favourites', label: 'Favourites', icon: Heart });
   if (user?.role === 'owner') links.push({ to: '/owner', label: 'My boardings', icon: LayoutDashboard });
+  if (user?.role === 'student' || user?.role === 'owner') {
+    links.push({ to: '/chat', label: 'Messages', icon: MessageCircle });
+  }
   if (user?.role === 'admin') {
     links.push({ to: '/admin', label: 'Boardings', icon: ShieldCheck });
     links.push({ to: '/admin/users', label: 'Users', icon: Users });

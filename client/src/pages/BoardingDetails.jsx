@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import {
-  MapPin, BedDouble, Users, Phone, Mail, User, ArrowLeft, Navigation, Star, Trash2, Heart,
+  MapPin, BedDouble, Users, Phone, Mail, User, ArrowLeft, Navigation, Star, Trash2, Heart, MessageCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import BoardingMap from '../components/BoardingMap';
@@ -130,6 +130,15 @@ export default function BoardingDetails() {
   const average = reviews.length
     ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
     : null;
+
+  // Build the WhatsApp link from the owner's phone number
+  // 0771234567 becomes 94771234567 (Sri Lanka country code)
+  const rawPhone = (boarding.owner?.phone || '').replace(/\D/g, '');
+  const waPhone = rawPhone.startsWith('0') ? `94${rawPhone.slice(1)}` : rawPhone;
+  const waText = encodeURIComponent(
+    `Hi, I saw "${boarding.title}" on BoardingFinder. Is it still available?`
+  );
+  const waLink = `https://wa.me/${waPhone}?text=${waText}`;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
@@ -280,6 +289,26 @@ export default function BoardingDetails() {
               Call owner
             </a>
 
+            {boarding.owner?.phone && (
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl py-3 transition"
+              >
+                <MessageCircle size={18} /> Chat on WhatsApp
+              </a>
+            )}
+
+            {user?.role === 'student' && (
+              <Link
+                to={`/chat?boarding=${boarding._id}&title=${encodeURIComponent(boarding.title)}`}
+                className="mt-3 flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl py-3 transition"
+              >
+                <MessageCircle size={18} /> Chat with owner
+              </Link>
+            )}
+
             {user?.role === 'student' && (
               <button
                 onClick={toggleSave}
@@ -289,15 +318,6 @@ export default function BoardingDetails() {
                 {saved ? 'Saved' : 'Save to favourites'}
               </button>
             )}
-                        {user?.role === 'student' && (
-              <Link
-                to={`/chat?boarding=${boarding._id}&title=${encodeURIComponent(boarding.title)}`}
-                className="mt-3 flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl py-3 transition"
-              >
-                Chat with owner
-              </Link>
-            )}
-
 
             {user?.role === 'student' && (
               <form onSubmit={sendInquiry} className="mt-6 space-y-2">
